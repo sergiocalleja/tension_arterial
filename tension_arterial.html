@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a1628">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tensión Arterial">
+<title>Tensión Arterial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1628;
+    --bg2: #0f1e38;
+    --bg3: #152444;
+    --surface: #1a2d4e;
+    --surface2: #1f3560;
+    --border: rgba(100,160,255,0.12);
+    --text: #e8f0ff;
+    --text2: #8aadde;
+    --text3: #4a6fa0;
+    --accent: #4a9eff;
+    --green: #22c97a;
+    --green-bg: rgba(34,201,122,0.12);
+    --green-border: rgba(34,201,122,0.35);
+    --orange: #ff9f45;
+    --orange-bg: rgba(255,159,69,0.12);
+    --orange-border: rgba(255,159,69,0.35);
+    --red: #ff4d6d;
+    --red-bg: rgba(255,77,109,0.12);
+    --red-border: rgba(255,77,109,0.35);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 100px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 56px 24px 24px;
+    background: linear-gradient(180deg, var(--bg2) 0%, transparent 100%);
+    position: relative;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .app-title {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .pulse-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(34,201,122,0.5);
+    animation: pulse-ring 2.5s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(34,201,122,0.5); }
+    70%  { box-shadow: 0 0 0 8px rgba(34,201,122,0); }
+    100% { box-shadow: 0 0 0 0 rgba(34,201,122,0); }
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .header h1 span { font-weight: 600; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 24px 24px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(74,158,255,0.3);
+  }
+
+  /* ── VIEW ── */
+  .view { display: none; padding: 0 24px; }
+  .view.active { display: block; }
+
+  /* ── INPUT CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 20px;
+  }
+
+  .pressure-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  .input-wrapper input {
+    width: 100%;
+    padding: 14px 44px 14px 16px;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .input-wrapper input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(74,158,255,0.15);
+  }
+  .input-wrapper input::placeholder { color: var(--text3); font-size: 20px; }
+  .unit {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+  .divider-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text3);
+    font-size: 28px;
+    font-weight: 300;
+    padding-top: 28px;
+  }
+
+  /* Live preview */
+  .preview-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .preview-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 2px;
+    transition: all 0.4s ease;
+  }
+
+  /* ── BTN ── */
+  .btn-save {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #2a7fff, #4a9eff);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(74,158,255,0.25);
+  }
+  .btn-save:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-save:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── GUIDE CARD ── */
+  .guide-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .guide-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .guide-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .guide-row:last-child { border-bottom: none; }
+  .guide-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .guide-dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .guide-dot.orange { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .guide-dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .guide-text { font-size: 13px; color: var(--text2); line-height: 1.4; }
+  .guide-text strong { color: var(--text); font-weight: 600; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── HISTORY ── */
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .history-count {
+    font-size: 13px;
+    color: var(--text3);
+  }
+  .btn-clear {
+    background: none;
+    border: 1px solid rgba(255,77,109,0.3);
+    color: var(--red);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear:active { opacity: 0.7; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ── READING CARD ── */
+  .reading-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reading-card.green  { border-left: 3px solid var(--green);  }
+  .reading-card.orange { border-left: 3px solid var(--orange); }
+  .reading-card.red    { border-left: 3px solid var(--red);    }
+
+  .reading-status-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .reading-card.green  .reading-status-dot { background: var(--green);  box-shadow: 0 0 8px var(--green); }
+  .reading-card.orange .reading-status-dot { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .reading-card.red    .reading-status-dot { background: var(--red);    box-shadow: 0 0 8px var(--red); }
+
+  .reading-numbers {
+    flex: 1;
+  }
+  .reading-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .reading-card.green  .reading-value { color: var(--green); }
+  .reading-card.orange .reading-value { color: var(--orange); }
+  .reading-card.red    .reading-value { color: var(--red); }
+
+  .reading-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .reading-meta {
+    text-align: right;
+  }
+  .reading-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .reading-date {
+    font-size: 11px;
+    color: var(--text3);
+    display: block;
+  }
+  .reading-status-text {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+  .reading-card.green  .reading-status-text { color: var(--green); }
+  .reading-card.orange .reading-status-text { color: var(--orange); }
+  .reading-card.red    .reading-status-text { color: var(--red); }
+
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--accent);
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 20px;
+    z-index: 50;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* ── CHART ── */
+  .chart-filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .filter-btn {
+    flex: 1;
+    padding: 8px 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px 12px;
+    margin-bottom: 14px;
+  }
+  .chart-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .chart-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .chart-card-subtitle {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .chart-wrap {
+    position: relative;
+    height: 180px;
+  }
+  .legend-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .legend-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+  }
+  .legend-swatch {
+    width: 20px; height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .legend-line {
+    width: 20px;
+    flex-shrink: 0;
+  }
+  .legend-text {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .legend-text strong { color: var(--text); }
+
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+  }
+  .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+  .modal p { font-size: 14px; color: var(--text2); margin-bottom: 24px; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 12px; }
+  .modal-btns button {
+    flex: 1; padding: 12px; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: opacity 0.2s;
+  }
+  .modal-btns button:active { opacity: 0.8; }
+  .btn-cancel { background: var(--surface2); color: var(--text); }
+  .btn-confirm-del { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <span class="app-title">Monitor de Salud</span>
+      <div class="pulse-dot"></div>
+    </div>
+    <h1>Tensión<br><span>Arterial</span></h1>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('registro')">➕ Registrar</button>
+    <button class="tab" onclick="switchTab('grafico')">📈 Gráfico</button>
+    <button class="tab" onclick="switchTab('historial')">📋 Historial</button>
+  </div>
+
+  <!-- VIEW: REGISTRO -->
+  <div id="view-registro" class="view active">
+
+    <div class="card">
+      <div class="card-label">Nueva medición</div>
+
+      <div class="pressure-inputs">
+        <div class="input-group">
+          <label>Sistólica (alta)</label>
+          <div class="input-wrapper">
+            <input type="number" id="sistolica" placeholder="120" min="60" max="250"
+              inputmode="numeric" pattern="[0-9]*" oninput="onInputChange()">
+            <span class="unit">mmHg</span>
+          </div>
+        </div>
+        <div class="divider-text">/</div>
+        <div class="input-group">
+          <label>Diastólica (baja)</label>
+          <div class="input-wrapper">
+            <input type="number" id="diastolica" placeholder="80" min="40" max="160"
+              inputmode="numeric" pattern="[0-9]*" oninput="onInputChange()">
+            <span class="unit">mmHg</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-bar">
+        <div class="preview-bar-fill" id="previewBar"></div>
+      </div>
+
+      <button class="btn-save" id="btnSave" onclick="saveReading()" disabled>
+        Guardar medición
+      </button>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-title">Guía de valores</div>
+      <div class="guide-row">
+        <div class="guide-dot green"></div>
+        <div class="guide-text"><strong>Normal</strong> — Sistólica &lt; 130 y diastólica &lt; 85 mmHg</div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-dot orange"></div>
+        <div class="guide-text"><strong>Elevada</strong> — Sistólica 130–140 o diastólica 85–90 mmHg</div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-dot red"></div>
+        <div class="guide-text"><strong>Alta</strong> — Sistólica &gt; 140 o diastólica &gt; 90 mmHg</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VIEW: GRÁFICO -->
+  <div id="view-grafico" class="view">
+    <div class="chart-filter-row">
+      <button class="filter-btn active" onclick="setFilter(7,this)">7 días</button>
+      <button class="filter-btn" onclick="setFilter(30,this)">30 días</button>
+      <button class="filter-btn" onclick="setFilter(90,this)">3 meses</button>
+      <button class="filter-btn" onclick="setFilter(0,this)">Todo</button>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-card-title">Sistólica</span>
+        <span class="chart-card-subtitle">mmHg · límite normal &lt; 130</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chartSistolica"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-card-title">Diastólica</span>
+        <span class="chart-card-subtitle">mmHg · límite normal &lt; 85</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chartDiastolica"></canvas></div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-title">Zonas de referencia</div>
+      <div class="legend-row">
+        <div class="legend-swatch" style="background:rgba(34,201,122,0.25);border:1.5px solid rgba(34,201,122,0.6)"></div>
+        <span class="legend-text"><strong>Verde</strong> — Zona normal</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-swatch" style="background:rgba(255,159,69,0.25);border:1.5px solid rgba(255,159,69,0.6)"></div>
+        <span class="legend-text"><strong>Naranja</strong> — Zona elevada</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-swatch" style="background:rgba(255,77,109,0.2);border:1.5px solid rgba(255,77,109,0.5)"></div>
+        <span class="legend-text"><strong>Rojo</strong> — Zona alta</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-line" style="border-top:2px solid #4a9eff"></div>
+        <span class="legend-text">Sistólica medida</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-line" style="border-top:2px solid #a78bfa"></div>
+        <span class="legend-text">Diastólica medida</span>
+      </div>
+    </div>
+    <div id="chartEmpty" class="empty-state" style="display:none">
+      <div class="empty-icon">📈</div>
+      <p>No hay mediciones en este periodo.<br>Registra al menos una para ver el gráfico.</p>
+    </div>
+  </div>
+
+  <!-- VIEW: HISTORIAL -->
+  <div id="view-historial" class="view">
+    <div id="statsSection"></div>
+    <div class="history-header">
+      <span class="history-count" id="historyCount"></span>
+      <button class="btn-clear" onclick="confirmClear()">Borrar todo</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+</div><!-- /.app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-registro" onclick="switchTab('registro')">
+    <span class="nav-icon">💉</span>
+    <span class="nav-label">Registrar</span>
+  </button>
+  <button class="nav-item" id="nav-grafico" onclick="switchTab('grafico')">
+    <span class="nav-icon">📈</span>
+    <span class="nav-label">Gráfico</span>
+  </button>
+  <button class="nav-item" id="nav-historial" onclick="switchTab('historial')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Historial</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>¿Borrar historial?</h3>
+    <p>Se eliminarán todas las mediciones guardadas. Esta acción no se puede deshacer.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-confirm-del" onclick="clearAll()">Borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const STORAGE_KEY = 'bp_readings_v1';
+let readings = [];
+let chartFilterDays = 7;
+let chartS = null, chartD = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    readings = raw ? JSON.parse(raw) : [];
+  } catch(e) { readings = []; }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(readings));
+}
+
+function classify(s, d) {
+  if (s > 140 || d > 90) return 'red';
+  if ((s >= 130 && s <= 140) || (d >= 85 && d <= 90)) return 'orange';
+  return 'green';
+}
+
+function statusLabel(cls) {
+  if (cls === 'green')  return 'Normal';
+  if (cls === 'orange') return 'Elevada';
+  return 'Alta';
+}
+
+function onInputChange() {
+  const s = parseInt(document.getElementById('sistolica').value);
+  const d = parseInt(document.getElementById('diastolica').value);
+  const btn = document.getElementById('btnSave');
+  const bar = document.getElementById('previewBar');
+  const valid = !isNaN(s) && !isNaN(d) && s >= 60 && s <= 250 && d >= 40 && d <= 160;
+  btn.disabled = !valid;
+  if (valid) {
+    const cls = classify(s, d);
+    const colors = { green: '#22c97a', orange: '#ff9f45', red: '#ff4d6d' };
+    bar.style.background = colors[cls];
+    bar.style.width = '100%';
+  } else {
+    bar.style.width = '0%';
+  }
+}
+
+function saveReading() {
+  const s = parseInt(document.getElementById('sistolica').value);
+  const d = parseInt(document.getElementById('diastolica').value);
+  if (isNaN(s) || isNaN(d)) return;
+  const now = new Date();
+  const reading = { id: Date.now(), sistolica: s, diastolica: d, datetime: now.toISOString(), status: classify(s, d) };
+  readings.unshift(reading);
+  save();
+  document.getElementById('sistolica').value = '';
+  document.getElementById('diastolica').value = '';
+  document.getElementById('btnSave').disabled = true;
+  document.getElementById('previewBar').style.width = '0%';
+  const msgs = { green: '✅ Tensión normal registrada', orange: '⚠️ Tensión elevada registrada', red: '🔴 Tensión alta registrada' };
+  showToast(msgs[reading.status]);
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatShortDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const count = document.getElementById('historyCount');
+  const stats = document.getElementById('statsSection');
+  count.textContent = `${readings.length} medición${readings.length !== 1 ? 'es' : ''}`;
+  if (readings.length === 0) {
+    stats.innerHTML = '';
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No hay mediciones registradas.<br>Ve a «Registrar» para añadir la primera.</p></div>`;
+    return;
+  }
+  const avgS = Math.round(readings.reduce((a,r)=>a+r.sistolica,0)/readings.length);
+  const avgD = Math.round(readings.reduce((a,r)=>a+r.diastolica,0)/readings.length);
+  stats.innerHTML = `<div class="stats-grid"><div class="stat-card"><span class="stat-value">${avgS}</span><span class="stat-label">Media sistólica</span></div><div class="stat-card"><span class="stat-value">${avgD}</span><span class="stat-label">Media diastólica</span></div></div>`;
+  list.innerHTML = readings.map(r => `
+    <div class="reading-card ${r.status}">
+      <div class="reading-status-dot"></div>
+      <div class="reading-numbers">
+        <div class="reading-value">${r.sistolica} / ${r.diastolica}</div>
+        <div class="reading-label">mmHg</div>
+        <span class="reading-status-text">${statusLabel(r.status)}</span>
+      </div>
+      <div class="reading-meta">
+        <span class="reading-time">${formatTime(r.datetime)}</span>
+        <span class="reading-date">${formatDate(r.datetime)}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ── CHARTS ── */
+function setFilter(days, btn) {
+  chartFilterDays = days;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCharts();
+}
+
+function getFilteredReadings() {
+  if (chartFilterDays === 0) return [...readings].reverse();
+  const cutoff = Date.now() - chartFilterDays * 86400000;
+  return readings.filter(r => new Date(r.datetime).getTime() >= cutoff).reverse();
+}
+
+function makeAnnotationPlugin(limitValue, zones) {
+  // zones: array of {y0, y1, color}
+  return {
+    id: 'zones',
+    beforeDraw(chart) {
+      const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+      if (!y) return;
+      ctx.save();
+      zones.forEach(z => {
+        const yTop    = Math.max(top,    y.getPixelForValue(z.y1));
+        const yBottom = Math.min(bottom, y.getPixelForValue(z.y0));
+        if (yBottom <= yTop) return;
+        ctx.fillStyle = z.color;
+        ctx.fillRect(left, yTop, right - left, yBottom - yTop);
+      });
+      ctx.restore();
+    }
+  };
+}
+
+function buildChart(canvasId, data, labels, limitNormal, limitWarn, yMin, yMax, lineColor, zones) {
+  const canvas = document.getElementById(canvasId);
+  const existing = Chart.getChart(canvas);
+  if (existing) existing.destroy();
+
+  const zonesPlugin = makeAnnotationPlugin(limitNormal, zones);
+
+  return new Chart(canvas, {
+    type: 'line',
+    plugins: [zonesPlugin],
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: lineColor,
+        backgroundColor: lineColor.replace(')', ',0.15)').replace('rgb','rgba'),
+        borderWidth: 2.5,
+        pointBackgroundColor: data.map(v => {
+          if (v > limitWarn) return '#ff4d6d';
+          if (v >= limitNormal) return '#ff9f45';
+          return '#22c97a';
+        }),
+        pointBorderColor: '#0a1628',
+        pointBorderWidth: 1.5,
+        pointRadius: data.length > 30 ? 3 : 5,
+        pointHoverRadius: 7,
+        tension: 0.35,
+        fill: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 600, easing: 'easeInOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a2d4e',
+          borderColor: 'rgba(100,160,255,0.2)',
+          borderWidth: 1,
+          titleColor: '#8aadde',
+          bodyColor: '#e8f0ff',
+          padding: 10,
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y} mmHg`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(100,160,255,0.07)' },
+          ticks: {
+            color: '#4a6fa0',
+            font: { family: 'DM Mono', size: 10 },
+            maxTicksLimit: 6,
+            maxRotation: 0,
+          }
+        },
+        y: {
+          min: yMin, max: yMax,
+          grid: { color: 'rgba(100,160,255,0.07)' },
+          ticks: {
+            color: '#4a6fa0',
+            font: { family: 'DM Mono', size: 10 },
+            stepSize: 20,
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderCharts() {
+  const filtered = getFilteredReadings();
+  const empty = document.getElementById('chartEmpty');
+  const cards = document.querySelectorAll('.chart-card');
+
+  if (filtered.length === 0) {
+    empty.style.display = 'block';
+    cards.forEach(c => c.style.display = 'none');
+    return;
+  }
+  empty.style.display = 'none';
+  cards.forEach(c => c.style.display = 'block');
+
+  const labels = filtered.map(r => formatShortDate(r.datetime));
+  const sValues = filtered.map(r => r.sistolica);
+  const dValues = filtered.map(r => r.diastolica);
+
+  // Systolic zones: normal <130, warn 130-140, high >140. Chart y: 60-200
+  const sZones = [
+    { y0: 60,  y1: 130, color: 'rgba(34,201,122,0.09)' },
+    { y0: 130, y1: 140, color: 'rgba(255,159,69,0.13)' },
+    { y0: 140, y1: 200, color: 'rgba(255,77,109,0.10)' },
+  ];
+  // Diastolic zones: normal <85, warn 85-90, high >90. Chart y: 40-130
+  const dZones = [
+    { y0: 40, y1: 85,  color: 'rgba(34,201,122,0.09)' },
+    { y0: 85, y1: 90,  color: 'rgba(255,159,69,0.13)' },
+    { y0: 90, y1: 130, color: 'rgba(255,77,109,0.10)' },
+  ];
+
+  chartS = buildChart('chartSistolica', sValues, labels, 130, 140, 60, 200,  'rgb(74,158,255)',  sZones);
+  chartD = buildChart('chartDiastolica', dValues, labels, 85,  90,  40, 130,  'rgb(167,139,250)', dZones);
+}
+
+/* ── NAVIGATION ── */
+function switchTab(tab) {
+  const allTabs = ['registro', 'grafico', 'historial'];
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', allTabs[i] === tab);
+  });
+  allTabs.forEach(t => {
+    const v = document.getElementById('view-' + t);
+    if (v) v.classList.toggle('active', t === tab);
+    const n = document.getElementById('nav-' + t);
+    if (n) n.classList.toggle('active', t === tab);
+  });
+  if (tab === 'historial') renderHistory();
+  if (tab === 'grafico')   renderCharts();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function confirmClear() { document.getElementById('modal').classList.add('open'); }
+function closeModal()   { document.getElementById('modal').classList.remove('open'); }
+
+function clearAll() {
+  readings = [];
+  save();
+  closeModal();
+  renderHistory();
+  if (document.getElementById('view-grafico').classList.contains('active')) renderCharts();
+  showToast('🗑️ Historial borrado');
+}
+
+// init
+load();
+</script>
+</body>
+</html>
